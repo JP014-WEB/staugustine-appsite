@@ -1,8 +1,6 @@
 import { getFirebase } from "./firebase-config.js";
 const $ = (s) => document.querySelector(s);
 let WA = "254714661321";
-
-/* ---------- DEFAULTS = BACKUP ONLY, Firebase wins ---------- */
 const DEFAULTS = [
   { id: "sec", kind: "Diploma", name: "Secondary Teacher Education", desc: "Train to teach in secondary schools in your two teaching subjects.", rules: { mean: "C+", english: "C", maths: "D+", subject: "C+" } },
   { id: "pri", kind: "Diploma", name: "Primary Teacher Education (PP&P)", desc: "Train to teach pre-primary and primary learners.", rules: { mean: "C", onlyMean: true } },
@@ -19,7 +17,6 @@ const byId = (id) => COURSES.find((c) => c.id === id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 const setText = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined && val !== "") el.textContent = val; };
 const setHref = (id, val) => { const el = document.getElementById(id); if (el && val) el.href = val; };
-
 function renderCourses() {
   const grid = $("#courseGrid"); if (!grid) return;
   grid.innerHTML = COURSES.map((c) => `<article class="card ${c.rules ? "" : "open"}"><span class="kind">${esc(c.kind)}</span><h3>${esc(c.name)}</h3><p>${esc(c.desc || "")}</p><span class="req">${c.rules ? "Min. mean grade " + esc(c.rules.mean) : "Apply now"}</span><button data-pick="${esc(c.id)}">Check &amp; apply</button></article>`).join("");
@@ -31,7 +28,6 @@ function renderCourses() {
 document.querySelectorAll(".g").forEach((s) => (s.innerHTML = `<option value="">Select</option>` + Object.keys(PTS).map((g) => `<option>${g}</option>`).join("")));
 renderCourses();
 const yrEl = $("#yr"); if (yrEl) yrEl.textContent = new Date().getFullYear();
-
 let cur = 0, slideTimer = null, sliderBound = false;
 function initSlider() {
   const slides = document.querySelectorAll(".slide"), dots = document.querySelectorAll(".dot");
@@ -40,7 +36,6 @@ function initSlider() {
   if (slides.length) { clearInterval(slideTimer); slideTimer = setInterval(() => showSlide((cur + 1) % slides.length), 4000); }
 }
 initSlider();
-
 const vals = () => Object.fromEntries(new FormData($("#form")));
 const SUBJ = ["maths", "english", "kiswahili", "subject1", "subject2"];
 function failures(c, v) {
@@ -76,7 +71,8 @@ $("#course")?.addEventListener("change", evaluate);
 const burger = $("#burger"), nav = $("#nav");
 burger?.addEventListener("click", () => { const o = nav.classList.toggle("open"); burger.setAttribute("aria-expanded", o); });
 nav?.addEventListener("click", () => nav.classList.remove("open"));
-const clean = (s) => String(s || "").normalize("NFKC").replace(/[<>`{}\\-\u001f]/g, "").replace(/\s+/g, " ").trim();
+// FIXED clean - no backwards regex range
+const clean = (s) => String(s || "").normalize("NFKC").replace(/[<>`{}]/g, "").replace(/[\u0000-\u001F]/g, "").replace(/\s+/g, " ").trim();
 const NAME = /^[A-Za-z][A-Za-z'.-]{1,29}( [A-Za-z][A-Za-z'.-]{1,29}){1,3}$/;
 const PHONE = /^(?:\+?254|0)([71]\d{8})$/;
 const MAIL = /^[a-z0-9._%+-]{3,40}@([a-z0-9-]+\.)+[a-z]{2,}$/i;
@@ -132,8 +128,6 @@ document.querySelector(".lb-close")?.addEventListener("click", () => { if (lb) l
 lb?.addEventListener("click", e => { if (e.target === lb) lb.hidden = true; });
 const topBtn = document.getElementById("topBtn");
 if (topBtn) { window.addEventListener("scroll", () => { topBtn.classList.toggle("show", window.scrollY > 500); }, { passive: true }); topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" })); }
-
-/* ===== UPDATED: FIREBASE WINS — Admin overrides everything ===== */
 const okUrl = (u) => /^(images\/|https:\/\/)[^"'()\s]+$/.test(u || "");
 async function remote() {
   try {
@@ -143,7 +137,6 @@ async function remote() {
       const d = s.data();
       console.log("✅ Firebase config loaded — Admin overrides code:", d);
       if (d.wa) WA = String(d.wa).replace(/\D/g, "");
-      // TEXT + CONTACTS — override code
       setText("noticeText", d.notice); setText("heroScript", d.heroScript); setText("heroTag", d.heroTag);
       setText("heroTitle", d.heroTitle); setText("heroLead", d.heroLead);
       setText("chip1Num", d.chip1Num); setText("chip1Label", d.chip1Label);
@@ -161,18 +154,12 @@ async function remote() {
       const waEl = document.getElementById("wa"); if (waEl) waEl.href = `https://wa.me/${WA}?text=Hello%20St.%20Augustine%2C%20I%20want%20to%20apply`;
       if (okUrl(d.photo1)) document.documentElement.style.setProperty("--p1", `url("${d.photo1}")`);
       if (okUrl(d.photo2)) document.documentElement.style.setProperty("--p2", `url("${d.photo2}")`);
-      // LOGO — override code
       if (okUrl(d.logo)) { document.querySelectorAll('img[src*="logo.png"]').forEach(img => img.src = d.logo); const fav = document.querySelector('link[rel="icon"]'); if (fav) fav.href = d.logo; }
       if (d.youtubeId) { const box = document.getElementById("storyBox"); if (box) box.dataset.youtubeId = d.youtubeId; }
-    } else {
-      console.warn("⚠️ site/config empty — showing code backup. Save once in Admin.");
-    }
-    // COURSES — Firebase REPLACES code (was: [...DEFAULTS, ...extra])
+    } else { console.warn("⚠️ site/config empty — showing code backup. Save once in Admin."); }
     const q = await fs.getDocs(fs.collection(db, "courses"));
     const extra = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.active !== false && c.name).sort((a, b) => (a.order || 0) - (b.order || 0));
     if (extra.length) { COURSES = [...extra]; renderCourses(); console.log("✅ Courses from Firebase (OVERRIDE):", extra.length); }
-
-    // SLIDER — Firebase REPLACES code (was: ADD only)
     const sq = await fs.getDocs(fs.collection(db, "site/slider"));
     const slides = sq.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
     if (slides.length) {
@@ -190,8 +177,6 @@ async function remote() {
         sliderBound = false; initSlider();
       }
     }
-
-    // GALLERY — Firebase REPLACES code (was: ADD only)
     const gq = await fs.getDocs(fs.collection(db, "site/gallery"));
     const photos = gq.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
     if (photos.length && gal) {
@@ -203,8 +188,6 @@ async function remote() {
       });
       bindGallery(); if (gc) gc.textContent = "1";
     }
-
-    // FAQ — Firebase REPLACES code (was: ADD only)
     const fq = await fs.getDocs(fs.collection(db, "site/faq"));
     const faqs = fq.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
     const faqList = document.getElementById("faqList") || document.querySelector(".faq-list");
