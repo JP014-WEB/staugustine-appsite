@@ -1,0 +1,16 @@
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#f4f7f5;color:#1b2430}
+.admin-top{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#0f5d33;color:#fff}
+.admin-top span{display:block;font-size:12px;opacity:.8}.admin-top a{color:#ffd98a;margin-right:12px}
+.admin-top button,.btn{background:#f39c12;border:0;border-radius:99px;padding:11px 22px;font-weight:700;cursor:pointer}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;background:#fff;border-bottom:1px solid #dbe3de;position:sticky;top:0}
+.tabs button{border:1px solid #dbe3de;background:#fff;padding:9px 16px;border-radius:99px;cursor:pointer;font-weight:700}
+.tabs button.on{background:#1f9d55;color:#fff;border-color:#1f9d55}
+main{max-width:900px;margin:auto;padding:20px}
+.tab{background:#fff;border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.06);margin-bottom:20px}
+.grid-form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input,select,textarea{font:inherit;padding:11px;border:1px solid #dbe3de;border-radius:10px;width:100%}
+textarea{min-height:70px}.hint{color:#666;font-size:13px}.msg{color:#0f5d33;font-weight:700}
+.list{display:grid;gap:10px;margin-top:16px}.item{border:1px solid #dbe3de;border-radius:12px;padding:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item img{width:70px;height:50px;object-fit:cover;border-radius:8px}.del{background:#b3261e;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+.login-card{max-width:420px;margin:60px auto;background:#fff;padding:28px;border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.1);text-align:center}
+.login-card form{display:grid;gap:12px;text-align:left;margin-top:16px}.small{font-size:12px;color:#666}

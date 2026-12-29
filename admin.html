@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — St. Augustine TTC Application Site</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<header class="admin-top">
+  <div><b>St. Augustine TTC</b><span>Application Site — Admin</span></div>
+  <div><a href="index.html" target="_blank">View Site ↗</a><button id="logoutBtn">Logout</button></div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="content" class="on">Content</button>
+  <button data-tab="slider">Slider</button>
+  <button data-tab="gallery">Gallery</button>
+  <button data-tab="courses">Courses</button>
+  <button data-tab="faq">FAQ</button>
+  <button data-tab="settings">Settings / Contact</button>
+  <button data-tab="apps">Applications</button>
+</nav>
+
+<main>
+<!-- CONTENT -->
+<section id="tab-content" class="tab">
+  <h2>Homepage Texts</h2>
+  <p class="hint">Leave blank = keep original text on site. Fill = override it.</p>
+  <form id="contentForm" class="grid-form">
+    <label>Notice bar<textarea name="notice">Intakes ongoing! Enjoy 15% offer on fees. College opens 5 January. • Apply now for January 2027 — Check eligibility in 2 mins. • Call 0722 908 044 • WhatsApp 0714 661 321 •</textarea></label>
+    <label>Hero small script<input name="heroScript" value="Welcome to St. Augustine"></label>
+    <label>Hero tag<input name="heroTag" value="January 2027 intake open"></label>
+    <label>Hero title (H1)<input name="heroTitle" value="Become the teacher your community needs."></label>
+    <label>Hero lead<textarea name="heroLead">Teaching diplomas, guidance and counselling, and practical ICT and coding certificates. Check if you qualify in two minutes.</textarea></label>
+    <label>Chip 1 - number<input name="chip1Num" value="1991"></label>
+    <label>Chip 1 - label<input name="chip1Label" value="Established"></label>
+    <label>Chip 2 - number<input name="chip2Num" value="CUEA"></label>
+    <label>Chip 2 - label<input name="chip2Label" value="Affiliated"></label>
+    <label>Chip 3 - number<input name="chip3Num" value="5 Jan"></label>
+    <label>Chip 3 - label<input name="chip3Label" value="Opening date"></label>
+    <label>Why Us title<input name="whyTitle" value="Why St. Augustine’s College"></label>
+    <label>Why Us - About<textarea name="whyAbout">Established in 1991 and owned by the Diocese of Embu, St. Augustine TTC Ishiara forms professional educators through Charity in Truth.</textarea></label>
+    <label>Story title<input name="storyTitle" value="Our Story — Charity in Truth"></label>
+    <label>Story text<textarea name="storyText">Founded by the first Bishop of Embu, His Grace Cardinal John Njue, with an aim of moulding, training and forming teachers of integrity. Watch, then explore life at St. Augustine.</textarea></label>
+    <label>YouTube Video ID<input name="youtubeId" value="u3dMwxRdoVE"></label>
+    <label>Video title<input name="videoTitle" value="Watch: Who We Are in 30 Seconds"></label>
+    <label>Video subtitle<input name="videoSub" value="Real students, real teachers, real faith. No hiding. Tap 🔊 Tap to unmute on video for sound."></label>
+    <label>Apply card title<input name="applyTitle" value="See where you will learn"></label>
+    <label>Apply card text<textarea name="applyText">Quiet grounds in Ishiara, Embu, built for focus, faith and friendship.</textarea></label>
+    <button class="btn" type="submit">Save Content</button>
+    <p id="contentMsg" class="msg"></p>
+  </form>
+</section>
+
+<!-- SLIDER -->
+<section id="tab-slider" class="tab" hidden>
+  <h2>Hero Slider — Add Photo</h2>
+  <p class="hint">Your 5 original slides stay. New ones are ADDED after them.</p>
+  <form id="sliderForm" class="grid-form">
+    <label>Photo URL / images/xxx.jpg<input name="img" required placeholder="images/campus6.jpg or https://..."></label>
+    <label>Title<input name="title" required placeholder="Campus Six"></label>
+    <label>Subtitle<input name="sub" placeholder="Learn, grow, lead"></label>
+    <button class="btn" type="submit">Add Slide</button>
+  </form>
+  <div id="sliderList" class="list"></div>
+</section>
+
+<!-- GALLERY -->
+<section id="tab-gallery" class="tab" hidden>
+  <h2>Gallery — Add Photo</h2>
+  <p class="hint">Your 10 original gallery photos stay. New ones are ADDED after them.</p>
+  <form id="galleryForm" class="grid-form">
+    <label>Photo URL<input name="img" required placeholder="images/campus11.jpg or https://..."></label>
+    <label>Caption<input name="cap" required placeholder="Our New Library"></label>
+    <button class="btn" type="submit">Add to Gallery</button>
+  </form>
+  <div id="galleryList" class="list"></div>
+</section>
+
+<!-- COURSES -->
+<section id="tab-courses" class="tab" hidden>
+  <h2>Courses — Add Course</h2>
+  <p class="hint">Your 6 original courses stay. New ones are ADDED. Use Mean = blank for open Certificate courses.</p>
+  <form id="courseForm" class="grid-form">
+    <label>Type<select name="kind"><option>Diploma</option><option>Certificate</option></select></label>
+    <label>Course name<input name="name" required placeholder="Diploma in..."></label>
+    <label>Description<textarea name="desc"></textarea></label>
+    <label>Min Mean Grade<select name="mean"><option value="">Open / No mean</option><option>C+</option><option>C</option><option>D+</option></select></label>
+    <label>Min English<select name="english"><option value="">-</option><option>C</option><option>C-</option><option>D+</option></select></label>
+    <label>Min Maths<select name="maths"><option value="">-</option><option>D+</option><option>C-</option><option>C</option></select></label>
+    <label>Min Teaching Subject<select name="subject"><option value="">-</option><option>C+</option><option>C</option></select></label>
+    <button class="btn" type="submit">Add Course</button>
+  </form>
+  <div id="courseList" class="list"></div>
+</section>
+
+<!-- FAQ -->
+<section id="tab-faq" class="tab" hidden>
+  <h2>FAQ — Add Question</h2>
+  <p class="hint">Your 7 original FAQs stay. New ones are ADDED below them.</p>
+  <form id="faqForm" class="grid-form">
+    <label>Question<input name="q" required></label>
+    <label>Answer<textarea name="a" required></textarea></label>
+    <button class="btn" type="submit">Add FAQ</button>
+  </form>
+  <div id="faqList" class="list"></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="tab-settings" class="tab" hidden>
+  <h2>Contact, Location, Socials</h2>
+  <form id="settingsForm" class="grid-form">
+    <label>Phone 1<input name="phone1" value="0722 908 044"></label>
+    <label>Phone 2<input name="phone2" value="0735 424 580"></label>
+    <label>WhatsApp number (254...)<input name="wa" value="254714661321"></label>
+    <label>Email<input name="email" value="st.augustintc@gmail.com"></label>
+    <label>Location<input name="location" value="Ishiara, Embu County"></label>
+    <label>Google Maps search text<input name="mapQuery" value="St. Augustine Teachers Training College Ishiara"></label>
+    <label>Main Website<input name="mainWebsite" value="https://staugustinecollege.ac.ke/"></label>
+    <label>Facebook<input name="fb" value="https://facebook.com/"></label>
+    <label>Instagram<input name="ig" value="https://instagram.com/"></label>
+    <label>X / Twitter<input name="x" value="https://x.com/"></label>
+    <label>TikTok<input name="tk" value="https://tiktok.com/"></label>
+    <label>Telegram<input name="tg" value="https://t.me/"></label>
+    <label>YouTube<input name="yt" value="https://youtube.com/"></label>
+    <label>Hero background photo 1<input name="photo1" value="images/campus1.webp"></label>
+    <label>Hero background photo 2<input name="photo2" value="images/campus2.webp"></label>
+    <button class="btn" type="submit">Save Settings</button>
+    <p id="settingsMsg" class="msg"></p>
+  </form>
+</section>
+
+<!-- APPLICATIONS -->
+<section id="tab-apps" class="tab" hidden>
+  <h2>Applications</h2>
+  <input id="searchApps" placeholder="Search name / phone / course...">
+  <div id="appsList" class="list"></div>
+</section>
+</main>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
