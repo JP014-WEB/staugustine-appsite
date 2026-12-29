@@ -1,9 +1,8 @@
 import { getFirebase } from "./firebase-config.js";
-
 const $ = (s) => document.querySelector(s);
 let WA = "254714661321";
 
-/* ---------- DEFAULTS ---------- */
+/* ---------- DEFAULTS = BACKUP ONLY, Firebase wins ---------- */
 const DEFAULTS = [
   { id: "sec", kind: "Diploma", name: "Secondary Teacher Education", desc: "Train to teach in secondary schools in your two teaching subjects.", rules: { mean: "C+", english: "C", maths: "D+", subject: "C+" } },
   { id: "pri", kind: "Diploma", name: "Primary Teacher Education (PP&P)", desc: "Train to teach pre-primary and primary learners.", rules: { mean: "C", onlyMean: true } },
@@ -13,50 +12,39 @@ const DEFAULTS = [
   { id: "cod", kind: "Certificate", name: "Programming and Coding", desc: "Build websites and apps with HTML, CSS, JavaScript and more.", rules: null }
 ];
 let COURSES = [...DEFAULTS];
-
 const PTS = { A: 12, "A-": 11, "B+": 10, B: 9, "B-": 8, "C+": 7, C: 6, "C-": 5, "D+": 4, D: 3, "D-": 2, E: 1 };
 const LABEL = { mean: "Mean grade", english: "English", maths: "Mathematics" };
 const full = (c) => `${c.kind} in ${c.name}`;
 const byId = (id) => COURSES.find((c) => c.id === id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-const setText = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+const setText = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined && val !== "") el.textContent = val; };
 const setHref = (id, val) => { const el = document.getElementById(id); if (el && val) el.href = val; };
 
-/* ---------- COURSES ---------- */
 function renderCourses() {
-  const grid = $("#courseGrid");
-  if (!grid) return;
+  const grid = $("#courseGrid"); if (!grid) return;
   grid.innerHTML = COURSES.map((c) => `<article class="card ${c.rules ? "" : "open"}"><span class="kind">${esc(c.kind)}</span><h3>${esc(c.name)}</h3><p>${esc(c.desc || "")}</p><span class="req">${c.rules ? "Min. mean grade " + esc(c.rules.mean) : "Apply now"}</span><button data-pick="${esc(c.id)}">Check &amp; apply</button></article>`).join("");
-  const sel = $("#course");
-  if (!sel) return;
+  const sel = $("#course"); if (!sel) return;
   const cur = sel.value;
   sel.innerHTML = `<option value="">Select a course</option>` + COURSES.map((c) => `<option value="${esc(c.id)}">${esc(full(c))}</option>`).join("");
   sel.value = cur;
 }
 document.querySelectorAll(".g").forEach((s) => (s.innerHTML = `<option value="">Select</option>` + Object.keys(PTS).map((g) => `<option>${g}</option>`).join("")));
 renderCourses();
-const yrEl = $("#yr");
-if (yrEl) yrEl.textContent = new Date().getFullYear();
+const yrEl = $("#yr"); if (yrEl) yrEl.textContent = new Date().getFullYear();
 
-/* ---------- SLIDER ---------- */
 let cur = 0, slideTimer = null, sliderBound = false;
 function initSlider() {
   const slides = document.querySelectorAll(".slide"), dots = document.querySelectorAll(".dot");
   function showSlide(n) { slides.forEach((s, i) => s.classList.toggle("active", i === n)); dots.forEach((d, i) => d.classList.toggle("active", i === n)); cur = n; }
-  if (!sliderBound) {
-    sliderBound = true;
-    dots.forEach((d, i) => d.addEventListener("click", () => showSlide(i)));
-  }
+  if (!sliderBound) { sliderBound = true; dots.forEach((d, i) => d.addEventListener("click", () => showSlide(i))); }
   if (slides.length) { clearInterval(slideTimer); slideTimer = setInterval(() => showSlide((cur + 1) % slides.length), 4000); }
 }
 initSlider();
 
-/* ---------- ELIGIBILITY + FORM ---------- */
 const vals = () => Object.fromEntries(new FormData($("#form")));
 const SUBJ = ["maths", "english", "kiswahili", "subject1", "subject2"];
 function failures(c, v) {
-  const r = c.rules, f = [];
-  if (!r) return f;
+  const r = c.rules, f = []; if (!r) return f;
   if (r.onlyMean) { if (PTS[v.mean] < PTS[r.mean]) f.push(`Mean grade ${r.mean} or above`); return f; }
   for (const k of ["mean", "english", "maths"]) if (r[k] && PTS[v[k]] < PTS[r[k]]) f.push(`${LABEL[k]} ${r[k]} or above`);
   if (r.subject && (PTS[v.subject1] < PTS[r.subject] || PTS[v.subject2] < PTS[r.subject])) f.push(`both teaching subjects ${r.subject} or above`);
@@ -66,8 +54,7 @@ function showEl(el, show, display) { if (!el) return; if (!show) { el.style.disp
 function evaluate() {
   const form = $("#form"); if (!form) return { ok: false };
   const v = vals(), c = byId(v.course), box = $("#result");
-  const kcse = $("#kcse"), openNote = $("#openNote");
-  showEl(kcse, !!(c && c.rules), "grid"); showEl(openNote, !!(c && !c.rules), "block");
+  showEl($("#kcse"), !!(c && c.rules), "grid"); showEl($("#openNote"), !!(c && !c.rules), "block");
   const onlyMean = !!(c && c.rules && c.rules.onlyMean);
   document.querySelectorAll("#kcse label").forEach(function (l) { const sel = l.querySelector("select"); if (!sel) return; l.style.display = (onlyMean && sel.name !== "mean") ? "none" : ""; });
   if (box) { box.className = ""; box.innerHTML = ""; }
@@ -75,8 +62,7 @@ function evaluate() {
   const clEl = $("#cluster"); if (clEl) clEl.textContent = "";
   if (!c) return { ok: false };
   if (!c.rules) { if (det) det.hidden = false; return { ok: true }; }
-  if (onlyMean) { if (!v.mean) return { ok: false, pending: true }; }
-  else if (["mean", ...SUBJ].some(k => !v[k])) return { ok: false, pending: true };
+  if (onlyMean) { if (!v.mean) return { ok: false, pending: true }; } else if (["mean", ...SUBJ].some(k => !v[k])) return { ok: false, pending: true };
   const f = failures(c, v);
   if (!f.length) { if (box) { box.className = "ok"; box.textContent = `You qualify for the ${full(c)}. Fill in your details below.`; } if (det) det.hidden = false; return { ok: true }; }
   const alts = COURSES.filter(x => x.id !== c.id && !failures2(x, v));
@@ -87,11 +73,9 @@ const failures2 = (c, v) => c.rules && failures(c, v).length;
 document.addEventListener("click", (e) => { const p = e.target.closest("[data-pick]"); if (p) { const sel = $("#course"); if (sel) sel.value = p.dataset.pick; evaluate(); document.getElementById("apply")?.scrollIntoView(); } });
 $("#form")?.addEventListener("change", evaluate);
 $("#course")?.addEventListener("change", evaluate);
-
 const burger = $("#burger"), nav = $("#nav");
 burger?.addEventListener("click", () => { const o = nav.classList.toggle("open"); burger.setAttribute("aria-expanded", o); });
 nav?.addEventListener("click", () => nav.classList.remove("open"));
-
 const clean = (s) => String(s || "").normalize("NFKC").replace(/[<>`{}\\-\u001f]/g, "").replace(/\s+/g, " ").trim();
 const NAME = /^[A-Za-z][A-Za-z'.-]{1,29}( [A-Za-z][A-Za-z'.-]{1,29}){1,3}$/;
 const PHONE = /^(?:\+?254|0)([71]\d{8})$/;
@@ -101,7 +85,6 @@ const validMail = (m) => MAIL.test(m) && (PROVIDERS.includes(m.split("@")[1].toL
 const MAX = 5, WINDOW = 5 * 60000;
 function waitMinutes() { try { const now = Date.now(), a = JSON.parse(localStorage.getItem("aps") || "[]").filter(t => now - t < WINDOW); localStorage.setItem("aps", JSON.stringify(a)); return a.length >= MAX ? Math.ceil((WINDOW - (now - a[0])) / 60000) : 0; } catch { return 0; } }
 const markSent = () => { try { const a = JSON.parse(localStorage.getItem("aps") || "[]"); a.push(Date.now()); localStorage.setItem("aps", JSON.stringify(a)); } catch {} };
-
 $("#form")?.addEventListener("submit", (e) => {
   e.preventDefault();
   const v = vals(), msg = $("#formMsg"), btn = $("#submit"), c = byId(v.course);
@@ -133,8 +116,6 @@ $("#form")?.addEventListener("submit", (e) => {
   $("#form").reset(); evaluate();
   if (btn) { btn.disabled = false; btn.textContent = "Submit via WhatsApp →"; }
 });
-
-/* ---------- VIDEO / GALLERY / TOP BUTTON ---------- */
 const sv = document.getElementById("storyVideo"), pb = document.getElementById("playBtn"), mb = document.getElementById("muteBtn");
 if (sv) {
   const io = new IntersectionObserver(e => { if (e[0].isIntersecting) sv.play().catch(() => {}); else sv.pause(); }, { threshold: .4 });
@@ -152,18 +133,17 @@ lb?.addEventListener("click", e => { if (e.target === lb) lb.hidden = true; });
 const topBtn = document.getElementById("topBtn");
 if (topBtn) { window.addEventListener("scroll", () => { topBtn.classList.toggle("show", window.scrollY > 500); }, { passive: true }); topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" })); }
 
-/* ---------- ADMIN / FIREBASE: CONTENT + ADD-ONLY LISTS ---------- */
+/* ===== UPDATED: FIREBASE WINS — Admin overrides everything ===== */
 const okUrl = (u) => /^(images\/|https:\/\/)[^"'()\s]+$/.test(u || "");
 async function remote() {
   try {
     const { fs, db } = await getFirebase();
-
-    // 1. SITE CONFIG
     const s = await fs.getDoc(fs.doc(db, "site", "config"));
     if (s.exists()) {
       const d = s.data();
-      console.log("✅ Firebase config loaded:", d);
+      console.log("✅ Firebase config loaded — Admin overrides code:", d);
       if (d.wa) WA = String(d.wa).replace(/\D/g, "");
+      // TEXT + CONTACTS — override code
       setText("noticeText", d.notice); setText("heroScript", d.heroScript); setText("heroTag", d.heroTag);
       setText("heroTitle", d.heroTitle); setText("heroLead", d.heroLead);
       setText("chip1Num", d.chip1Num); setText("chip1Label", d.chip1Label);
@@ -181,60 +161,62 @@ async function remote() {
       const waEl = document.getElementById("wa"); if (waEl) waEl.href = `https://wa.me/${WA}?text=Hello%20St.%20Augustine%2C%20I%20want%20to%20apply`;
       if (okUrl(d.photo1)) document.documentElement.style.setProperty("--p1", `url("${d.photo1}")`);
       if (okUrl(d.photo2)) document.documentElement.style.setProperty("--p2", `url("${d.photo2}")`);
+      // LOGO — override code
+      if (okUrl(d.logo)) { document.querySelectorAll('img[src*="logo.png"]').forEach(img => img.src = d.logo); const fav = document.querySelector('link[rel="icon"]'); if (fav) fav.href = d.logo; }
+      if (d.youtubeId) { const box = document.getElementById("storyBox"); if (box) box.dataset.youtubeId = d.youtubeId; }
     } else {
-      console.warn("⚠️ site/config does NOT exist yet — save once in Admin to create it");
+      console.warn("⚠️ site/config empty — showing code backup. Save once in Admin.");
     }
-
-    // 2. COURSES - ADD only
+    // COURSES — Firebase REPLACES code (was: [...DEFAULTS, ...extra])
     const q = await fs.getDocs(fs.collection(db, "courses"));
     const extra = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.active !== false && c.name).sort((a, b) => (a.order || 0) - (b.order || 0));
-    if (extra.length) { COURSES = [...DEFAULTS, ...extra]; renderCourses(); console.log("✅ Extra courses:", extra.length); }
+    if (extra.length) { COURSES = [...extra]; renderCourses(); console.log("✅ Courses from Firebase (OVERRIDE):", extra.length); }
 
-    // 3. SLIDER - ADD only
+    // SLIDER — Firebase REPLACES code (was: ADD only)
     const sq = await fs.getDocs(fs.collection(db, "site/slider"));
     const slides = sq.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
     if (slides.length) {
       const slider = document.getElementById("heroSlider") || document.querySelector(".hero-slider");
       const dotsBox = document.querySelector(".dots");
-      slides.forEach(sl => {
-        if (!slider) return;
-        const div = document.createElement("div"); div.className = "slide";
-        div.innerHTML = `<img src="${esc(sl.img)}" alt="${esc(sl.title || "")}"><div class="slide-tag glass"><b>${esc(sl.title || "")}</b><span>${esc(sl.sub || "")}</span></div>`;
-        slider.appendChild(div);
-        if (dotsBox) { const dot = document.createElement("button"); dot.className = "dot"; dot.setAttribute("aria-label", "Slide"); dotsBox.appendChild(dot); }
-      });
-      initSlider();
+      if (slider) {
+        slider.querySelectorAll(".slide").forEach(el => el.remove());
+        if (dotsBox) dotsBox.innerHTML = "";
+        slides.forEach((sl, i) => {
+          const div = document.createElement("div"); div.className = "slide" + (i === 0 ? " active" : "");
+          div.innerHTML = `<img src="${esc(sl.img)}" alt="${esc(sl.title || "")}"><div class="slide-tag glass"><b>${esc(sl.title || "")}</b><span>${esc(sl.sub || "")}</span></div>`;
+          slider.appendChild(div);
+          if (dotsBox) { const dot = document.createElement("button"); dot.className = "dot" + (i === 0 ? " active" : ""); dot.setAttribute("aria-label", "Slide"); dotsBox.appendChild(dot); }
+        });
+        sliderBound = false; initSlider();
+      }
     }
 
-    // 4. GALLERY - ADD only
+    // GALLERY — Firebase REPLACES code (was: ADD only)
     const gq = await fs.getDocs(fs.collection(db, "site/gallery"));
     const photos = gq.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
     if (photos.length && gal) {
+      gal.innerHTML = "";
       photos.forEach(p => {
         const fig = document.createElement("figure"); fig.className = "g-card";
         fig.innerHTML = `<img src="${esc(p.img)}" alt="${esc(p.cap || "")}"><figcaption class="glass">${esc(p.cap || "")}</figcaption>`;
         gal.appendChild(fig);
       });
-      bindGallery();
+      bindGallery(); if (gc) gc.textContent = "1";
     }
 
-    // 5. FAQ - ADD only
+    // FAQ — Firebase REPLACES code (was: ADD only)
     const fq = await fs.getDocs(fs.collection(db, "site/faq"));
     const faqs = fq.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
     const faqList = document.getElementById("faqList") || document.querySelector(".faq-list");
     if (faqs.length && faqList) {
+      faqList.innerHTML = "";
       faqs.forEach(f => {
         const det = document.createElement("details"); det.className = "faq glass";
         det.innerHTML = `<summary>${esc(f.q)}</summary><p>${esc(f.a)}</p>`;
         faqList.appendChild(det);
       });
     }
-  } catch (e) {
-    console.error("❌ REMOTE ERROR — Firebase read failed:", e);
-    console.error("Check: firebase-config.js projectId + Firestore Rules + internet");
-  }
+  } catch (e) { console.error("❌ REMOTE ERROR:", e); }
 }
-
-// Run immediately + retry once after 3s (in case Firebase was slow)
 remote();
 setTimeout(remote, 3000);

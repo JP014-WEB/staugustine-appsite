@@ -27,10 +27,14 @@
 </nav>
 
 <main>
+<!-- SEED — Admin owns everything -->
+<button id="seedBtn" style="background:#ffcc00;color:#000;font-weight:700;padding:12px 16px;border-radius:10px;border:0;cursor:pointer;margin-bottom:14px;width:100%">⚡ Seed Presets to Firebase (Click ONCE)</button>
+<p class="hint" style="text-align:center;margin-top:-8px">Click Seed ONCE to move the current slides / gallery / FAQ / courses / texts from code into Firebase. After that, Admin overrides everything on the website. Do NOT click twice or it will duplicate.</p>
+
 <!-- CONTENT -->
 <section id="tab-content" class="tab">
   <h2>Homepage Texts</h2>
-  <p class="hint">Leave blank = keep original text on site. Fill = override it.</p>
+  <p class="hint">Whatever you save here OVERRIDES what is written in code. Firebase wins.</p>
   <form id="contentForm" class="grid-form">
     <label>Notice bar<textarea name="notice">Intakes ongoing! Enjoy 15% offer on fees. College opens 5 January. • Apply now for January 2027 — Check eligibility in 2 mins. • Call 0722 908 044 • WhatsApp 0714 661 321 •</textarea></label>
     <label>Hero small script<input name="heroScript" value="Welcome to St. Augustine"></label>
@@ -59,8 +63,8 @@
 
 <!-- SLIDER -->
 <section id="tab-slider" class="tab" hidden>
-  <h2>Hero Slider — Add Photo</h2>
-  <p class="hint">Your 5 original slides stay. New ones are ADDED after them.</p>
+  <h2>Hero Slider — Manage Photos</h2>
+  <p class="hint">Website shows ONLY what is here. Delete here = deletes on website. Add here = shows on website.</p>
   <form id="sliderForm" class="grid-form">
     <label>Photo URL / images/xxx.jpg<input name="img" required placeholder="images/campus6.jpg or https://..."></label>
     <label>Title<input name="title" required placeholder="Campus Six"></label>
@@ -72,8 +76,8 @@
 
 <!-- GALLERY -->
 <section id="tab-gallery" class="tab" hidden>
-  <h2>Gallery — Add Photo</h2>
-  <p class="hint">Your 10 original gallery photos stay. New ones are ADDED after them.</p>
+  <h2>Gallery — Manage Photos</h2>
+  <p class="hint">Website shows ONLY what is here. Delete here = deletes on website.</p>
   <form id="galleryForm" class="grid-form">
     <label>Photo URL<input name="img" required placeholder="images/campus11.jpg or https://..."></label>
     <label>Caption<input name="cap" required placeholder="Our New Library"></label>
@@ -84,8 +88,8 @@
 
 <!-- COURSES -->
 <section id="tab-courses" class="tab" hidden>
-  <h2>Courses — Add Course</h2>
-  <p class="hint">Your 6 original courses stay. New ones are ADDED. Use Mean = blank for open Certificate courses.</p>
+  <h2>Courses — Manage Courses</h2>
+  <p class="hint">Website shows ONLY what is here. Delete here = deletes on website. Use Mean = blank for open Certificate courses.</p>
   <form id="courseForm" class="grid-form">
     <label>Type<select name="kind"><option>Diploma</option><option>Certificate</option></select></label>
     <label>Course name<input name="name" required placeholder="Diploma in..."></label>
@@ -101,8 +105,8 @@
 
 <!-- FAQ -->
 <section id="tab-faq" class="tab" hidden>
-  <h2>FAQ — Add Question</h2>
-  <p class="hint">Your 7 original FAQs stay. New ones are ADDED below them.</p>
+  <h2>FAQ — Manage Questions</h2>
+  <p class="hint">Website shows ONLY what is here. Delete here = deletes on website.</p>
   <form id="faqForm" class="grid-form">
     <label>Question<input name="q" required></label>
     <label>Answer<textarea name="a" required></textarea></label>
@@ -114,6 +118,7 @@
 <!-- SETTINGS -->
 <section id="tab-settings" class="tab" hidden>
   <h2>Contact, Location, Socials</h2>
+  <p class="hint">Whatever you save here OVERRIDES what is written in code.</p>
   <form id="settingsForm" class="grid-form">
     <label>Phone 1<input name="phone1" value="0722 908 044"></label>
     <label>Phone 2<input name="phone2" value="0735 424 580"></label>
@@ -128,6 +133,7 @@
     <label>TikTok<input name="tk" value="https://tiktok.com/"></label>
     <label>Telegram<input name="tg" value="https://t.me/"></label>
     <label>YouTube<input name="yt" value="https://youtube.com/"></label>
+    <label>Logo URL<input name="logo" value="images/logo.png"></label>
     <label>Hero background photo 1<input name="photo1" value="images/campus1.webp"></label>
     <label>Hero background photo 2<input name="photo2" value="images/campus2.webp"></label>
     <button class="btn" type="submit">Save Settings</button>
