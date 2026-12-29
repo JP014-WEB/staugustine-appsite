@@ -1,7 +1,11 @@
 // Paste your config from Firebase Console > Project settings > Your apps > Web app.
-export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY", authDomain: "YOUR_PROJECT.firebaseapp.com", projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com", messagingSenderId: "YOUR_SENDER_ID", appId: "YOUR_APP_ID"
+export  const firebaseConfig = {
+  apiKey: "AIzaSyCDDfQjEOnIhkQFEVdv0ZFUCtzP_ivEmBk",
+  authDomain: "landing-page-st-augustine.firebaseapp.com",
+  projectId: "landing-page-st-augustine",
+  storageBucket: "landing-page-st-augustine.firebasestorage.app",
+  messagingSenderId: "750759321264",
+  appId: "1:750759321264:web:507ca30f53b22ff7756575"
 };
 const V = "10.12.2", CDN = `https://www.gstatic.com/firebasejs/${V}/`;
 let p;
