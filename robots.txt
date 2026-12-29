@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jp014-web.github.io/staugustine-appsite/sitemap.xml
