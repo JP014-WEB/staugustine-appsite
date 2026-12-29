@@ -21,8 +21,7 @@ const cfg = cfgSnap.exists() ? cfgSnap.data() : {};
 const fill = (form, obj) => { if (!form) return; for (const [k, v] of Object.entries(obj)) { const el = form.elements[k]; if (el && v !== undefined) el.value = v; } };
 fill($("#contentForm"), cfg); fill($("#settingsForm"), cfg);
 
-// Save Content + Settings -> same doc, merge = never deletes other fields
-// Firebase WINS: whatever you save here overrides index.html code
+// Save Content + Settings -> Firebase WINS
 $("#contentForm").onsubmit = async e => {
   e.preventDefault();
   try {
@@ -44,7 +43,6 @@ $("#settingsForm").onsubmit = async e => {
 function renderList(elId, docs, makeRow) {
   const el = $(elId); if (!el) return;
   el.innerHTML = "";
-  // Sort by order so Admin list matches Website order
   const sorted = [...docs].sort((x, y) => (x.data().order || 0) - (y.data().order || 0));
   sorted.forEach(d => {
     const row = document.createElement("div"); row.className = "item";
@@ -68,7 +66,7 @@ fs.onSnapshot(fs.collection(db, "courses"), s => renderList("#courseList", s.doc
   const w = document.createElement("span"); w.innerHTML = `<b>${d.kind}: ${d.name}</b> — ${d.rules?.mean ? "Min mean " + d.rules.mean : "Open"}`; return w;
 }), err => console.error("Courses listen failed:", err));
 
-// Add forms — Firebase WINS, so adding here = shows on website, deleting here = removes from website
+// Add forms
 $("#sliderForm").onsubmit = async e => { e.preventDefault(); try { const d = Object.fromEntries(new FormData(e.target)); await fs.addDoc(fs.collection(db, "site/slider"), { ...d, order: Date.now() }); e.target.reset(); } catch (err) { alert("Add slide failed: " + err.message); } };
 $("#galleryForm").onsubmit = async e => { e.preventDefault(); try { const d = Object.fromEntries(new FormData(e.target)); await fs.addDoc(fs.collection(db, "site/gallery"), { ...d, order: Date.now() }); e.target.reset(); } catch (err) { alert("Add gallery failed: " + err.message); } };
 $("#faqForm").onsubmit = async e => { e.preventDefault(); try { const d = Object.fromEntries(new FormData(e.target)); await fs.addDoc(fs.collection(db, "site/faq"), { ...d, order: Date.now() }); e.target.reset(); } catch (err) { alert("Add FAQ failed: " + err.message); } };
@@ -102,7 +100,7 @@ function drawApps() {
 }
 const searchEl = $("#searchApps"); if (searchEl) searchEl.oninput = drawApps;
 
-// ===== SEED ONCE: Move code presets into Firebase so Admin owns everything =====
+// ===== SEED ONCE — FIXED .jpg =====
 const seedBtn = document.getElementById("seedBtn");
 if (seedBtn) seedBtn.onclick = async () => {
   if (!confirm("Seed 5 slides + 10 gallery + 7 FAQ + 6 courses + all texts to Firebase? Click OK only ONCE. If you already seeded, clicking again will DUPLICATE.")) return;
@@ -164,7 +162,7 @@ if (seedBtn) seedBtn.onclick = async () => {
       phone1: "0722 908 044", phone2: "0735 424 580", wa: "254714661321", email: "st.augustintc@gmail.com", location: "Ishiara, Embu County",
       mapQuery: "St. Augustine Teachers Training College Ishiara", mainWebsite: "https://staugustinecollege.ac.ke/",
       fb: "https://facebook.com/", ig: "https://instagram.com/", x: "https://x.com/", tk: "https://tiktok.com/", tg: "https://t.me/", yt: "https://youtube.com/",
-      photo1: "images/campus1.webp", photo2: "images/campus2.webp", logo: "images/logo.png"
+      photo1: "images/campus1.jpg", photo2: "images/campus2.jpg", logo: "images/logo.png"
     }, { merge: true });
     alert("Seeded ✅ Admin now overrides everything. Refresh website in Incognito.");
   } catch (err) { console.error(err); alert("Seed failed: " + err.message); }

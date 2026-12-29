@@ -27,11 +27,9 @@
 </nav>
 
 <main>
-<!-- SEED — Admin owns everything -->
 <button id="seedBtn" style="background:#ffcc00;color:#000;font-weight:700;padding:12px 16px;border-radius:10px;border:0;cursor:pointer;margin-bottom:14px;width:100%">⚡ Seed Presets to Firebase (Click ONCE)</button>
 <p class="hint" style="text-align:center;margin-top:-8px">Click Seed ONCE to move the current slides / gallery / FAQ / courses / texts from code into Firebase. After that, Admin overrides everything on the website. Do NOT click twice or it will duplicate.</p>
 
-<!-- CONTENT -->
 <section id="tab-content" class="tab">
   <h2>Homepage Texts</h2>
   <p class="hint">Whatever you save here OVERRIDES what is written in code. Firebase wins.</p>
@@ -61,7 +59,6 @@
   </form>
 </section>
 
-<!-- SLIDER -->
 <section id="tab-slider" class="tab" hidden>
   <h2>Hero Slider — Manage Photos</h2>
   <p class="hint">Website shows ONLY what is here. Delete here = deletes on website. Add here = shows on website.</p>
@@ -74,7 +71,6 @@
   <div id="sliderList" class="list"></div>
 </section>
 
-<!-- GALLERY -->
 <section id="tab-gallery" class="tab" hidden>
   <h2>Gallery — Manage Photos</h2>
   <p class="hint">Website shows ONLY what is here. Delete here = deletes on website.</p>
@@ -86,7 +82,6 @@
   <div id="galleryList" class="list"></div>
 </section>
 
-<!-- COURSES -->
 <section id="tab-courses" class="tab" hidden>
   <h2>Courses — Manage Courses</h2>
   <p class="hint">Website shows ONLY what is here. Delete here = deletes on website. Use Mean = blank for open Certificate courses.</p>
@@ -103,7 +98,6 @@
   <div id="courseList" class="list"></div>
 </section>
 
-<!-- FAQ -->
 <section id="tab-faq" class="tab" hidden>
   <h2>FAQ — Manage Questions</h2>
   <p class="hint">Website shows ONLY what is here. Delete here = deletes on website.</p>
@@ -115,7 +109,6 @@
   <div id="faqList" class="list"></div>
 </section>
 
-<!-- SETTINGS -->
 <section id="tab-settings" class="tab" hidden>
   <h2>Contact, Location, Socials</h2>
   <p class="hint">Whatever you save here OVERRIDES what is written in code.</p>
@@ -134,14 +127,13 @@
     <label>Telegram<input name="tg" value="https://t.me/"></label>
     <label>YouTube<input name="yt" value="https://youtube.com/"></label>
     <label>Logo URL<input name="logo" value="images/logo.png"></label>
-    <label>Hero background photo 1<input name="photo1" value="images/campus1.webp"></label>
-    <label>Hero background photo 2<input name="photo2" value="images/campus2.webp"></label>
+    <label>Hero background photo 1<input name="photo1" value="images/campus1.jpg"></label>
+    <label>Hero background photo 2<input name="photo2" value="images/campus2.jpg"></label>
     <button class="btn" type="submit">Save Settings</button>
     <p id="settingsMsg" class="msg"></p>
   </form>
 </section>
 
-<!-- APPLICATIONS -->
 <section id="tab-apps" class="tab" hidden>
   <h2>Applications</h2>
   <input id="searchApps" placeholder="Search name / phone / course...">
