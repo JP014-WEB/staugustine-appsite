@@ -3,25 +3,21 @@ const $ = s => document.querySelector(s);
 const { fs, db } = await getFirebase();
 const { a, auth } = await getAuthKit();
 
-// Guard - must login
 a.onAuthStateChanged(auth, u => { if (!u) location.href = "admin-login.html"; });
 const logoutBtn = $("#logoutBtn");
 if (logoutBtn) logoutBtn.onclick = () => a.signOut(auth).then(() => location.href = "admin-login.html");
 
-// Tabs
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".tab").forEach(t => t.hidden = t.id !== "tab-" + b.dataset.tab);
 });
 const msg = (id, t) => { const el = $(id); if (el) el.textContent = t; };
 
-// Load site/config into forms
 const cfgSnap = await fs.getDoc(fs.doc(db, "site", "config"));
 const cfg = cfgSnap.exists() ? cfgSnap.data() : {};
 const fill = (form, obj) => { if (!form) return; for (const [k, v] of Object.entries(obj)) { const el = form.elements[k]; if (el && v !== undefined) el.value = v; } };
 fill($("#contentForm"), cfg); fill($("#settingsForm"), cfg);
 
-// Save Content + Settings -> Firebase WINS
 $("#contentForm").onsubmit = async e => {
   e.preventDefault();
   try {
@@ -39,7 +35,6 @@ $("#settingsForm").onsubmit = async e => {
   } catch (err) { console.error(err); msg("#settingsMsg", "❌ Save failed: " + err.message); }
 };
 
-// Generic list renderer
 function renderList(elId, docs, makeRow) {
   const el = $(elId); if (!el) return;
   el.innerHTML = "";
@@ -53,23 +48,23 @@ function renderList(elId, docs, makeRow) {
   });
   if (!sorted.length) el.innerHTML = "<p class='hint'>Empty — Firebase has nothing yet. Click ⚡ Seed once, or Add below.</p>";
 }
-fs.onSnapshot(fs.collection(db, "site/slider"), s => renderList("#sliderList", s.docs, d => {
+// FIXED: collection must be odd segments - "slider" not "site/slider"
+fs.onSnapshot(fs.collection(db, "slider"), s => renderList("#sliderList", s.docs, d => {
   const w = document.createElement("span"); w.innerHTML = `<img src="${d.img}"><b>${d.title}</b> — ${d.sub || ""}`; return w;
 }), err => console.error("Slider listen failed:", err));
-fs.onSnapshot(fs.collection(db, "site/gallery"), s => renderList("#galleryList", s.docs, d => {
+fs.onSnapshot(fs.collection(db, "gallery"), s => renderList("#galleryList", s.docs, d => {
   const w = document.createElement("span"); w.innerHTML = `<img src="${d.img}"><b>${d.cap}</b>`; return w;
 }), err => console.error("Gallery listen failed:", err));
-fs.onSnapshot(fs.collection(db, "site/faq"), s => renderList("#faqList", s.docs, d => {
+fs.onSnapshot(fs.collection(db, "faq"), s => renderList("#faqList", s.docs, d => {
   const w = document.createElement("span"); w.innerHTML = `<b>${d.q}</b><br>${d.a}`; return w;
 }), err => console.error("FAQ listen failed:", err));
 fs.onSnapshot(fs.collection(db, "courses"), s => renderList("#courseList", s.docs, d => {
   const w = document.createElement("span"); w.innerHTML = `<b>${d.kind}: ${d.name}</b> — ${d.rules?.mean ? "Min mean " + d.rules.mean : "Open"}`; return w;
 }), err => console.error("Courses listen failed:", err));
 
-// Add forms
-$("#sliderForm").onsubmit = async e => { e.preventDefault(); try { const d = Object.fromEntries(new FormData(e.target)); await fs.addDoc(fs.collection(db, "site/slider"), { ...d, order: Date.now() }); e.target.reset(); } catch (err) { alert("Add slide failed: " + err.message); } };
-$("#galleryForm").onsubmit = async e => { e.preventDefault(); try { const d = Object.fromEntries(new FormData(e.target)); await fs.addDoc(fs.collection(db, "site/gallery"), { ...d, order: Date.now() }); e.target.reset(); } catch (err) { alert("Add gallery failed: " + err.message); } };
-$("#faqForm").onsubmit = async e => { e.preventDefault(); try { const d = Object.fromEntries(new FormData(e.target)); await fs.addDoc(fs.collection(db, "site/faq"), { ...d, order: Date.now() }); e.target.reset(); } catch (err) { alert("Add FAQ failed: " + err.message); } };
+$("#sliderForm").onsubmit = async e => { e.preventDefault(); try { const d = Object.fromEntries(new FormData(e.target)); await fs.addDoc(fs.collection(db, "slider"), { ...d, order: Date.now() }); e.target.reset(); } catch (err) { alert("Add slide failed: " + err.message); } };
+$("#galleryForm").onsubmit = async e => { e.preventDefault(); try { const d = Object.fromEntries(new FormData(e.target)); await fs.addDoc(fs.collection(db, "gallery"), { ...d, order: Date.now() }); e.target.reset(); } catch (err) { alert("Add gallery failed: " + err.message); } };
+$("#faqForm").onsubmit = async e => { e.preventDefault(); try { const d = Object.fromEntries(new FormData(e.target)); await fs.addDoc(fs.collection(db, "faq"), { ...d, order: Date.now() }); e.target.reset(); } catch (err) { alert("Add FAQ failed: " + err.message); } };
 $("#courseForm").onsubmit = async e => {
   e.preventDefault();
   try {
@@ -80,7 +75,6 @@ $("#courseForm").onsubmit = async e => {
   } catch (err) { alert("Add course failed: " + err.message); }
 };
 
-// Applications
 let ALL = [];
 fs.onSnapshot(fs.query(fs.collection(db, "applications"), fs.orderBy("createdAt", "desc"), fs.limit(300)), s => {
   ALL = s.docs.map(d => ({ id: d.id, ...d.data() })); drawApps();
@@ -100,7 +94,6 @@ function drawApps() {
 }
 const searchEl = $("#searchApps"); if (searchEl) searchEl.oninput = drawApps;
 
-// ===== SEED ONCE — FIXED .jpg =====
 const seedBtn = document.getElementById("seedBtn");
 if (seedBtn) seedBtn.onclick = async () => {
   if (!confirm("Seed 5 slides + 10 gallery + 7 FAQ + 6 courses + all texts to Firebase? Click OK only ONCE. If you already seeded, clicking again will DUPLICATE.")) return;
@@ -142,9 +135,9 @@ if (seedBtn) seedBtn.onclick = async () => {
       { kind: "Certificate", name: "ICT", desc: "Computer fundamentals, networks, hardware and digital skills.", rules: null, active: true, order: 5 },
       { kind: "Certificate", name: "Programming and Coding", desc: "Build websites and apps with HTML, CSS, JavaScript and more.", rules: null, active: true, order: 6 },
     ];
-    for (const s of SLIDES) await fs.addDoc(fs.collection(db, "site/slider"), s);
-    for (const g of GALLERY) await fs.addDoc(fs.collection(db, "site/gallery"), g);
-    for (const f of FAQS) await fs.addDoc(fs.collection(db, "site/faq"), f);
+    for (const s of SLIDES) await fs.addDoc(fs.collection(db, "slider"), s);
+    for (const g of GALLERY) await fs.addDoc(fs.collection(db, "gallery"), g);
+    for (const f of FAQS) await fs.addDoc(fs.collection(db, "faq"), f);
     for (const c of COURSES) await fs.addDoc(fs.collection(db, "courses"), c);
     await fs.setDoc(fs.doc(db, "site", "config"), {
       notice: "Intakes ongoing! Enjoy 15% offer on fees. College opens 5 January. • Apply now for January 2027 — Check eligibility in 2 mins. • Call 0722 908 044 • WhatsApp 0714 661 321 •",

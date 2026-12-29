@@ -71,7 +71,6 @@ $("#course")?.addEventListener("change", evaluate);
 const burger = $("#burger"), nav = $("#nav");
 burger?.addEventListener("click", () => { const o = nav.classList.toggle("open"); burger.setAttribute("aria-expanded", o); });
 nav?.addEventListener("click", () => nav.classList.remove("open"));
-// FIXED clean - no backwards regex range
 const clean = (s) => String(s || "").normalize("NFKC").replace(/[<>`{}]/g, "").replace(/[\u0000-\u001F]/g, "").replace(/\s+/g, " ").trim();
 const NAME = /^[A-Za-z][A-Za-z'.-]{1,29}( [A-Za-z][A-Za-z'.-]{1,29}){1,3}$/;
 const PHONE = /^(?:\+?254|0)([71]\d{8})$/;
@@ -160,7 +159,8 @@ async function remote() {
     const q = await fs.getDocs(fs.collection(db, "courses"));
     const extra = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.active !== false && c.name).sort((a, b) => (a.order || 0) - (b.order || 0));
     if (extra.length) { COURSES = [...extra]; renderCourses(); console.log("✅ Courses from Firebase (OVERRIDE):", extra.length); }
-    const sq = await fs.getDocs(fs.collection(db, "site/slider"));
+    // FIXED: slider / gallery / faq are top-level collections
+    const sq = await fs.getDocs(fs.collection(db, "slider"));
     const slides = sq.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
     if (slides.length) {
       const slider = document.getElementById("heroSlider") || document.querySelector(".hero-slider");
@@ -177,7 +177,7 @@ async function remote() {
         sliderBound = false; initSlider();
       }
     }
-    const gq = await fs.getDocs(fs.collection(db, "site/gallery"));
+    const gq = await fs.getDocs(fs.collection(db, "gallery"));
     const photos = gq.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
     if (photos.length && gal) {
       gal.innerHTML = "";
@@ -188,7 +188,7 @@ async function remote() {
       });
       bindGallery(); if (gc) gc.textContent = "1";
     }
-    const fq = await fs.getDocs(fs.collection(db, "site/faq"));
+    const fq = await fs.getDocs(fs.collection(db, "faq"));
     const faqs = fq.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
     const faqList = document.getElementById("faqList") || document.querySelector(".faq-list");
     if (faqs.length && faqList) {
